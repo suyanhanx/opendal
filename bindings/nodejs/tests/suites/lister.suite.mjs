@@ -79,15 +79,18 @@ export function run(capability, { mode, bind }) {
         // Get results using lister()
         const lister = await openLister(dirname)
         const listerPaths = []
-        let entry
-        while ((entry = await next(lister)) !== null) {
-          if (entry.path() !== dirname) {
-            listerPaths.push(entry.path())
-          }
+        // Both iterators must leave the next unread entry for next() after a break.
+        for await (const entry of lister) {
+          listerPaths.push(entry.path())
+          break
         }
-        listerPaths.sort()
-
-        expect(listerPaths).toEqual(listPaths)
+        expect(listerPaths).toHaveLength(1)
+        listerPaths.push((await next(lister)).path())
+        for await (const entry of lister) {
+          listerPaths.push(entry.path())
+        }
+        expect(await next(lister)).toBeNull()
+        expect(listerPaths.filter((item) => item !== dirname).sort()).toEqual(listPaths)
 
         await removeAll(dirname)
       })
