@@ -80,6 +80,17 @@ For configuring backends, streaming, layers (retry, timeout, logging, throttle,
 concurrency limits), presigned URLs, and Next.js usage, see the full
 [user guide](https://opendal.apache.org/docs/bindings/nodejs).
 
+## Byte views
+
+`write`, `writeSync` and both writers accept strings and `Uint8Array` views,
+including Node.js `Buffer`s. They copy the selected bytes before returning.
+Both readers can fill a `Uint8Array` view. Keep the destination and its backing
+storage available exclusively to the read until it completes.
+
+Pass precomputed checksum bytes as a `Uint8Array` or `Buffer` in
+`checksum.value` for writes and `presignWrite`. Checksums returned in metadata
+still contain a `Buffer`.
+
 ## Incremental listing
 
 ```javascript
